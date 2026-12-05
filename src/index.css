@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+@theme {
+  --color-surface-base: #030712;
+  --color-surface-card: #09101f;
+  --color-surface-raised: #ffffff;
+  --color-text-primary: #030712;
+  --color-text-secondary: #f8fafc;
+  --color-text-muted: #94a3b8;
+  --color-cyan-accent: #22d3ee;
+  --color-blue-accent: #38bdf8;
+  --color-whatsapp: #25d366;
+
+  --font-sans: var(--font-poppins), 'Poppins', sans-serif;
+  --font-mono: var(--font-poppins), 'Poppins', sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #030712;
+    color: #f8fafc;
+    font-family: var(--font-poppins), 'Poppins', sans-serif;
+  }
+
+  body {
+    background-color: #030712;
+    color: #f8fafc;
+    font-family: var(--font-poppins), 'Poppins', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: #22d3ee;
+    color: #030712;
+  }
+}
+
+.cyan-blue-gradient {
+  background: linear-gradient(90deg, #06b6d4 0%, #38bdf8 100%);
+}
+
+.cyan-text-gradient {
+  background: linear-gradient(to top, #0284c7, #38bdf8, #67e8f9);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.card-cyan-border {
+  background: linear-gradient(145deg, rgba(15, 23, 42, 0.85) 0%, rgba(3, 7, 18, 0.95) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.16);
+}
+
+.card-cyan-border:hover {
+  border-color: rgba(34, 211, 238, 0.45);
+  box-shadow: 0 10px 40px -15px rgba(34, 211, 238, 0.25);
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes marquee-left {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee-left {
+  animation: marquee-left 34s linear infinite;
+}
+
+.animate-marquee-left:hover {
+  animation-play-state: paused;
+}
