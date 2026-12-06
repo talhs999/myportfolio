@@ -1,110 +1,67 @@
 "use client";
-import { motion } from 'framer-motion';
-import { Code2, ShoppingBag, Bot, Palette, ArrowUpRight } from 'lucide-react';
-import { CONTACT_INFO } from '../data/portfolio';
+import { useEffect, useRef, useState } from 'react';
 
-const services = [
-  {
-    title: 'Full-Stack Web Developer',
-    desc: 'Next.js, React, TypeScript, PHP & MySQL architectures built for speed and scale.',
-    icon: <Code2 size={28} className="text-[#22d3ee]" />,
-  },
-  {
-    title: 'WordPress & E-Commerce',
-    desc: 'Custom WordPress themes, plugins, WooCommerce & Shopify high-converting stores.',
-    icon: <ShoppingBag size={28} className="text-[#38bdf8]" />,
-  },
-  {
-    title: 'Agentic AI & Automation',
-    desc: 'Python AI agents, MCP tools, RAG chatbots & n8n WhatsApp automation pipelines.',
-    icon: <Bot size={28} className="text-[#22d3ee]" />,
-  },
-  {
-    title: 'UI/UX & Brand Designer',
-    desc: 'Figma product design, Photoshop graphics, corporate branding & social media kits.',
-    icon: <Palette size={28} className="text-[#38bdf8]" />,
-  },
-];
+const PARAGRAPH =
+  "I'm Talha, a WordPress, full-stack and AI automation developer from Karachi, and Co-Founder of Luma Softs. I own projects end to end, from design to deployment. Need a website? Send me the details and I'll make a free homepage demo. Got a business problem? I'll build a free AI or software prototype. Simple as that.";
 
 export default function About() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const el = sectionRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const p = (vh - r.top) / (vh + r.height * 0.35);
+      setProgress(Math.min(1, Math.max(0, p)));
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+
+  const words = PARAGRAPH.split(' ');
+  const totalChars = PARAGRAPH.replace(/ /g, '').length;
+  const lit = Math.floor(progress * 1.25 * totalChars);
+  let counter = 0;
+
   return (
-    <section id="about" className="py-20 sm:py-28 px-5 sm:px-8 bg-[#030712] border-t border-[#38bdf8]/10">
-      <div className="max-w-7xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-        >
-          <p className="text-sm sm:text-base text-[#38bdf8] uppercase tracking-wider font-semibold">
-            Introduction
-          </p>
-          <h2 className="text-white font-black md:text-[52px] sm:text-[42px] text-[32px] mt-1">
-            Overview.
-          </h2>
-        </motion.div>
-
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="mt-4 text-[#94a3b8] text-[16px] sm:text-[17px] max-w-3xl leading-[30px]"
-        >
-          I&apos;m <strong className="text-white">Muhammad Talha Khan</strong>, Co-Founder of{' '}
-          <a
-            href={CONTACT_INFO.agencyUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="text-[#22d3ee] underline underline-offset-4 hover:text-white transition-colors"
-          >
-            Luma Softs
-          </a>{' '}
-          (alongside Mustufa Ali &amp; Arhum Noman). With 2+ years of hands-on experience in TypeScript, JavaScript, React, Next.js, WordPress, PHP, and Python Agentic AI, I partner with clients worldwide to ship fast, scalable, and user-friendly digital products.
-        </motion.p>
-
-        <div className="mt-6 flex flex-wrap gap-3">
-          <a
-            href={CONTACT_INFO.agencyUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#0ea5e9]/15 border border-[#38bdf8]/40 text-[#38bdf8] text-sm font-semibold hover:bg-[#0ea5e9] hover:text-white transition-all"
-          >
-            <span>Visit LumaSofts.com</span>
-            <ArrowUpRight size={16} />
-          </a>
-          <a
-            href={CONTACT_INFO.linkedinUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-white/15 text-white text-sm font-semibold hover:border-[#22d3ee] transition-all"
-          >
-            <span>LinkedIn Profile</span>
-            <ArrowUpRight size={16} />
-          </a>
-        </div>
-
-        <div className="mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {services.map((service, index) => (
-            <motion.div
-              key={service.title}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: index * 0.1 }}
-              className="card-cyan-border rounded-2xl p-7 min-h-[250px] flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5"
-            >
-              <div className="w-14 h-14 rounded-xl bg-[#22d3ee]/10 border border-[#22d3ee]/25 flex items-center justify-center">
-                {service.icon}
-              </div>
-              <div>
-                <h3 className="text-white text-[19px] font-bold mb-2">{service.title}</h3>
-                <p className="text-[#94a3b8] text-sm leading-relaxed">{service.desc}</p>
-              </div>
-            </motion.div>
+    <section ref={sectionRef} className="kai-wave-about" id="about" aria-label="About Talha">
+      <div className="kai-wave-content">
+        <p className="kai-wave-label">A BIT ABOUT TALHA</p>
+        <p className="kai-wave-paragraph">
+          {words.map((word, wi) => (
+            <span key={wi} className="kai-wave-word">
+              {word.split('').map((ch, ci) => {
+                const idx = counter++;
+                const on = idx < lit;
+                const edge = Math.abs(idx - lit) < 6;
+                return (
+                  <span
+                    key={ci}
+                    className="kai-wave-char"
+                    style={{
+                      color: on ? '#090909' : 'rgba(232,0,0,0.32)',
+                      transform: edge ? 'translateY(-4px)' : 'none',
+                    }}
+                  >
+                    {ch}
+                  </span>
+                );
+              })}
+            </span>
           ))}
-        </div>
+        </p>
       </div>
+      <span className="kai-wave-pill kai-wave-pill-a" aria-hidden="true">Built to convert</span>
+      <span className="kai-wave-pill kai-wave-pill-b" aria-hidden="true">Less busywork</span>
+      <span className="kai-wave-pill kai-wave-pill-c" aria-hidden="true">Pixel picky</span>
     </section>
   );
 }

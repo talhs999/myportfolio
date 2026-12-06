@@ -1,22 +1,22 @@
 import Hero from '../components/Hero';
 import About from '../components/About';
-import Experience from '../components/Experience';
-import AllSkills from '../components/AllSkills';
+import Services from '../components/Services';
 import Projects from '../components/Projects';
+import AllSkills from '../components/AllSkills';
 import Testimonials from '../components/Testimonials';
-import Contact from '../components/Contact';
+import ResumeSection from '../components/ResumeSection';
 import Footer from '../components/Footer';
 
 export default function Page() {
   return (
-    <main className="bg-[#030712] text-[#f8fafc] min-h-screen">
+    <main className="bg-[#f9f1e7] text-[#090909] min-h-screen">
       <Hero />
       <About />
-      <Experience />
-      <AllSkills />
+      <Services />
       <Projects />
+      <AllSkills />
       <Testimonials />
-      <Contact />
+      <ResumeSection />
       <Footer />
     </main>
   );

@@ -1,107 +1,193 @@
 "use client";
-import { motion } from 'framer-motion';
-import { MessageCircle, ExternalLink, ArrowDown } from 'lucide-react';
-import { CONTACT_INFO } from '../data/portfolio';
-import ComputersCanvas from './canvas/ComputersCanvas';
+import { useEffect, useRef } from 'react';
+import { withBase } from '../data/portfolio';
+
+const WAVE_D =
+  'M-43.0867 292.81C179.631 174.299 464.078 116.458 712.699 90.6403C934.59 67.5984 1166.5 74.6231 1436.89 105.117';
+const WAVE_TEXT = 'BUILT BY TALHA  •  LESS BUSYWORK. MORE BUSINESS.  •  ';
 
 export default function Hero() {
+  const areaRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLSpanElement>(null);
+  const mainRef = useRef<HTMLSpanElement>(null);
+  const trail1Ref = useRef<HTMLSpanElement>(null);
+  const trail2Ref = useRef<HTMLSpanElement>(null);
+  const dotRef = useRef<HTMLSpanElement>(null);
+  const portraitRef = useRef<HTMLDivElement>(null);
+  const headlineRef = useRef<HTMLDivElement>(null);
+  const textRef = useRef<SVGTextElement>(null);
+  const textPathRef = useRef<SVGTextPathElement>(null);
+
+  // Cursor reveal with lagging trails
+  useEffect(() => {
+    const target = { x: -999, y: -999, r: 0 };
+    const t1 = { x: -999, y: -999, r: 0 };
+    const t2 = { x: -999, y: -999, r: 0 };
+    let raf = 0;
+
+    const apply = (el: HTMLElement | null, p: { x: number; y: number; r: number }) => {
+      if (!el) return;
+      el.style.setProperty('--x', `${p.x}px`);
+      el.style.setProperty('--y', `${p.y}px`);
+      el.style.setProperty('--r', `${p.r}px`);
+    };
+
+    const loop = () => {
+      t1.x += (target.x - t1.x) * 0.25;
+      t1.y += (target.y - t1.y) * 0.25;
+      t1.r += (target.r - t1.r) * 0.2;
+      t2.x += (target.x - t2.x) * 0.1;
+      t2.y += (target.y - t2.y) * 0.1;
+      t2.r += (target.r - t2.r) * 0.12;
+      apply(mainRef.current, target);
+      apply(trail1Ref.current, t1);
+      apply(trail2Ref.current, t2);
+      if (dotRef.current) dotRef.current.style.transform = `translate(${target.x - 3.5}px, ${target.y - 3.5}px)`;
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+
+    const stage = stageRef.current;
+    if (!stage) return () => cancelAnimationFrame(raf);
+
+    const move = (e: PointerEvent) => {
+      const rect = stage.getBoundingClientRect();
+      target.x = e.clientX - rect.left;
+      target.y = e.clientY - rect.top;
+      target.r = Math.max(110, rect.width * 0.24);
+    };
+    const leave = () => {
+      target.r = 0;
+      setTimeout(() => {
+        if (target.r === 0) {
+          target.x = -999;
+          target.y = -999;
+        }
+      }, 400);
+    };
+    stage.addEventListener('pointermove', move);
+    stage.addEventListener('pointerdown', move);
+    stage.addEventListener('pointerleave', leave);
+    return () => {
+      cancelAnimationFrame(raf);
+      stage.removeEventListener('pointermove', move);
+      stage.removeEventListener('pointerdown', move);
+      stage.removeEventListener('pointerleave', leave);
+    };
+  }, []);
+
+  // Magnetic portrait + headline tilt
+  useEffect(() => {
+    const area = areaRef.current;
+    if (!area || window.matchMedia('(hover: none)').matches) return;
+    const move = (e: MouseEvent) => {
+      const r = area.getBoundingClientRect();
+      const nx = (e.clientX - r.left) / r.width - 0.5;
+      const ny = (e.clientY - r.top) / r.height - 0.5;
+      if (portraitRef.current) portraitRef.current.style.transform = `translate(${nx * 18}px, ${ny * 14}px)`;
+      if (headlineRef.current)
+        headlineRef.current.style.transform = `translate(${nx * -14}px, ${ny * -10}px) rotateY(${nx * 8}deg) rotateX(${ny * -6}deg)`;
+    };
+    const leave = () => {
+      if (portraitRef.current) portraitRef.current.style.transform = '';
+      if (headlineRef.current) headlineRef.current.style.transform = '';
+    };
+    area.addEventListener('mousemove', move);
+    area.addEventListener('mouseleave', leave);
+    return () => {
+      area.removeEventListener('mousemove', move);
+      area.removeEventListener('mouseleave', leave);
+    };
+  }, []);
+
+  // Scrolling text along wave path
+  useEffect(() => {
+    let raf = 0;
+    let offset = 0;
+    let seg = 0;
+    const loop = () => {
+      if (!seg && textRef.current) {
+        const len = textRef.current.getComputedTextLength();
+        seg = len / 4;
+      }
+      if (seg) {
+        offset -= 1.4;
+        if (offset <= -seg) offset += seg;
+        textPathRef.current?.setAttribute('startOffset', String(offset));
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
   return (
-    <section
-      id="top"
-      className="relative w-full min-h-screen mx-auto overflow-hidden bg-[#030712] pt-24 pb-12 flex flex-col justify-between"
-    >
-      {/* Subtle cyan radial glow */}
-      <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[780px] h-[420px] rounded-full bg-[#0ea5e9]/15 blur-[130px]" />
+    <>
+      <section id="top" className="kai-hero" aria-labelledby="kai-hero-heading">
+        <div className="kai-magnetic-area" ref={areaRef}>
+          <div className="kai-hero-grid">
+            <div className="kai-hero-image kai-portrait-entrance">
+              <div className="kai-magnet-portrait" ref={portraitRef}>
+                <button
+                  type="button"
+                  className="kai-reveal"
+                  aria-label="Hover over Talha to reveal the real photograph"
+                >
+                  <span className="kai-reveal-stage" ref={stageRef}>
+                    {/* MAIN: Helmet image */}
+                    <img
+                      className="kai-reveal-base"
+                      src={withBase('/hover-nobg.png')}
+                      alt="Talha Khan wearing helmet"
+                      draggable={false}
+                    />
+                    {/* BACK / REVEAL: Real photo inside cream-backed mask */}
+                    <span ref={trail2Ref} className="kai-reveal-layer kai-trail-two" aria-hidden="true">
+                      <img src={withBase('/image-nobg.png')} alt="" draggable={false} className="w-full h-full object-contain object-bottom block" />
+                    </span>
+                    <span ref={trail1Ref} className="kai-reveal-layer kai-trail-one" aria-hidden="true">
+                      <img src={withBase('/image-nobg.png')} alt="" draggable={false} className="w-full h-full object-contain object-bottom block" />
+                    </span>
+                    <span ref={mainRef} className="kai-reveal-layer kai-main-layer" aria-hidden="true">
+                      <img src={withBase('/image-nobg.png')} alt="" draggable={false} className="w-full h-full object-contain object-bottom block" />
+                    </span>
+                    <span ref={dotRef} className="kai-cursor-dot" aria-hidden="true" />
+                  </span>
+                </button>
+              </div>
+            </div>
 
-      {/* Top Content Row */}
-      <div className="relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-8 pt-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        {/* Left: Reference-style vertical cyan indicator + Heading */}
-        <div className="lg:col-span-8 flex flex-row items-start gap-5">
-          <div className="flex flex-col justify-center items-center mt-2">
-            <div className="w-5 h-5 rounded-full bg-[#22d3ee] shadow-[0_0_20px_#22d3ee]" />
-            <div className="w-1 sm:h-64 h-44 bg-gradient-to-b from-[#22d3ee] via-[#38bdf8]/50 to-transparent" />
-          </div>
-
-          <div>
-            <p className="text-xs sm:text-sm font-semibold uppercase tracking-widest text-[#38bdf8] mb-2">
-              Co-Founder @ Luma Softs
-            </p>
-            <h1 className="font-black text-white lg:text-[68px] sm:text-[52px] text-[38px] leading-tight">
-              Hi, I&apos;m <span className="text-[#22d3ee]">Talha Khan</span>
-            </h1>
-            <p className="text-[#cbd5e1] font-medium lg:text-[22px] sm:text-[18px] text-[15px] leading-relaxed mt-3 max-w-2xl">
-              Full-Stack Developer, UI/UX Designer &amp; Agentic AI Engineer.
-              <br className="hidden sm:block" />I build modern web platforms, WordPress stores &amp; AI automations.
-            </p>
-
-            <div className="mt-7 flex flex-wrap items-center gap-3.5">
-              <a
-                href={CONTACT_INFO.whatsappPrimary.link}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#25d366] text-[#03150a] font-bold text-sm hover:bg-[#2be470] transition-all"
-              >
-                <MessageCircle size={17} />
-                <span>WhatsApp ({CONTACT_INFO.whatsappPrimary.display})</span>
-              </a>
-
-              <a
-                href={CONTACT_INFO.agencyUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#0ea5e9] text-white font-bold text-sm hover:bg-[#38bdf8] transition-all shadow-lg shadow-[#0ea5e9]/25"
-              >
-                <span>Contact on LumaSoft</span>
-                <ExternalLink size={16} />
-              </a>
-
-              <a
-                href="#work"
-                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl border border-[#38bdf8]/35 text-[#e0f2fe] font-semibold text-sm hover:bg-[#38bdf8]/10 transition-all"
-              >
-                <span>View Projects</span>
-              </a>
+            <div className="kai-hero-copy kai-copy-entrance">
+              <div className="kai-magnet-headline" ref={headlineRef}>
+                <h1 id="kai-hero-heading" className="kai-hero-heading">
+                  <span className="kai-heading-hello">HEY, I&apos;M</span>
+                  <strong className="kai-heading-name">TALHA</strong>
+                </h1>
+              </div>
             </div>
           </div>
         </div>
+      </section>
 
-        {/* Right: Clean Portrait Card */}
-        <div className="lg:col-span-4 flex justify-center lg:justify-end">
-          <div className="relative w-64 sm:w-72 aspect-[4/5] rounded-2xl overflow-hidden card-cyan-border">
-            <img
-              src="/image-nobg.png"
-              alt="Muhammad Talha Khan"
-              className="w-full h-full object-cover object-top"
-              style={{ transform: 'scaleX(-1)' }}
-            />
-            <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#030712] via-[#030712]/70 to-transparent" />
-            <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between">
-              <span className="text-xs font-semibold text-white">Talha Khan</span>
-              <span className="text-[11px] font-medium text-[#22d3ee]">Available</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* 3D Interactive Desktop PC Canvas (from reference repo) */}
-      <div className="relative w-full h-[360px] sm:h-[440px] lg:h-[480px] mt-2">
-        <ComputersCanvas />
-      </div>
-
-      {/* Scroll Down Indicator */}
-      <div className="w-full flex justify-center items-center z-20 mt-2">
-        <a
-          href="#about"
-          aria-label="Scroll to About"
-          className="w-[34px] h-[58px] rounded-3xl border-2 border-[#38bdf8]/50 flex justify-center items-start p-2 hover:border-[#22d3ee] transition-colors"
-        >
-          <motion.div
-            animate={{ y: [0, 20, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity, repeatType: 'loop' }}
-            className="w-2.5 h-2.5 rounded-full bg-[#22d3ee]"
-          />
-        </a>
-      </div>
-    </section>
+      {/* Curved red wave strip with scrolling text */}
+      <section className="kai-wave-strip" aria-label="Built by Talha. Less busywork. More business.">
+        <svg viewBox="0 0 1440 370" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <path id="talha-wave-curve" d={`${WAVE_D} L 5000 507`} fill="none" />
+            <mask id="talha-wave-mask" maskUnits="userSpaceOnUse" x="-400" y="-400" width="2300" height="1200">
+              <path d={WAVE_D} fill="none" stroke="white" strokeWidth="220" strokeLinecap="round" strokeLinejoin="round" />
+            </mask>
+          </defs>
+          <path d={WAVE_D} className="kai-wave-strip-band" fill="none" strokeWidth="154" strokeLinecap="round" strokeLinejoin="round" />
+          <g mask="url(#talha-wave-mask)">
+            <text ref={textRef} className="kai-wave-strip-text" fontSize="80" dominantBaseline="central">
+              <textPath ref={textPathRef} href="#talha-wave-curve" startOffset="0">
+                {WAVE_TEXT.repeat(4)}
+              </textPath>
+            </text>
+          </g>
+        </svg>
+      </section>
+    </>
   );
 }
